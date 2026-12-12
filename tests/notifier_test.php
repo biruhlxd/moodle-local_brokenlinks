@@ -131,7 +131,8 @@ final class notifier_test extends \advanced_testcase {
     }
 
     public function test_scheduled_task_queues_notifying_scans(): void {
-        $this->expectOutputString("Courses queued for a link check: 1\n");
+        // The site home is queued too, for the links outside courses.
+        $this->expectOutputString("Courses queued for a link check: 2\n");
         (new task\scan_all_courses())->execute();
         $tasks = \core\task\manager::get_adhoc_tasks('\local_brokenlinks\task\scan_course');
         $this->assertNotEmpty($tasks);
