@@ -75,6 +75,7 @@ $string['error_timeout'] = 'The website did not respond (gave up after {$a} seco
 $string['error_urlvariables'] = 'The website rejected the link on its own. This URL activity adds data for each learner when they open it (URL variables, such as their id), which the website may need. Open the activity as a learner to check it.';
 $string['error_wrappedlink'] = 'This link goes through an email security service, which can expire or block it. Link to the original address instead.';
 $string['error_wrappedlinkoriginal'] = 'This link goes through an email security service, which can expire or block it. Link to the original address instead: {$a}';
+$string['excludednotice'] = 'This course is left out of Check all courses and the scheduled check. It is only checked from this page.';
 $string['failed'] = 'Failed';
 $string['filter_all'] = 'All problems';
 $string['filter_broken'] = 'Broken ({$a})';

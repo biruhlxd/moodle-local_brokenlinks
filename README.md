@@ -84,6 +84,12 @@ Other plugins can add to the report through Moodle's Hooks API (`db/hooks.php`):
 | `\local_brokenlinks\hook\report_header_actions` | Add buttons next to *Check links* |
 | `\local_brokenlinks\hook\report_footer` | Add sections below the report |
 | `\local_brokenlinks\hook\scorm_package_scanned` | Check the files of each SCORM package for more problems while a course is scanned, and add them to the report |
+| `\local_brokenlinks\hook\activity_scanned` | Check more of an activity while a course is scanned, and leave out text columns checked another way |
+| `\local_brokenlinks\hook\course_scanned` | Check more of a course while it is scanned, such as content kept in files |
+| `\local_brokenlinks\hook\link_place` | Say where inside a package or other content a reported link is, and give a page that opens it there |
+| `\local_brokenlinks\hook\course_exclusions` | Leave courses out of *Check all courses*, the scheduled check, `cli/scan.php --all` and the overview |
+| `\local_brokenlinks\hook\overview_actions` | Add links at the top of the site overview |
+| `\local_brokenlinks\hook\scan_finished` | Act when a course's check has finished |
 
 ## Limitations
 

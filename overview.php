@@ -42,11 +42,15 @@ if ($action === 'runall' && confirm_sesskey()) {
 
 $latest = "SELECT MAX(id) FROM {local_brokenlinks_scan} WHERE status IN (:finished, :failed) GROUP BY courseid";
 $params = ['finished' => scan_manager::STATUS_FINISHED, 'failed' => scan_manager::STATUS_FAILED];
-$total = $DB->count_records_sql("SELECT COUNT(1) FROM ($latest) latest", $params);
-$sql = "SELECT s.*, c.fullname, c.shortname
-          FROM {local_brokenlinks_scan} s
+// Courses left out of "Check all courses" by other plugins are not listed.
+[$included, $includedparams] = scan_manager::included_courses_sql('c');
+$params += $includedparams;
+$from = "FROM {local_brokenlinks_scan} s
           JOIN {course} c ON c.id = s.courseid
-         WHERE s.id IN ($latest)
+         WHERE s.id IN ($latest) AND $included";
+$total = $DB->count_records_sql("SELECT COUNT(1) $from", $params);
+$sql = "SELECT s.*, c.fullname, c.shortname
+          $from
       ORDER BY s.brokencount DESC, s.warningcount DESC, c.fullname";
 $scans = $DB->get_records_sql($sql, $params, $page * $perpage, $perpage);
 
@@ -57,6 +61,10 @@ echo html_writer::tag('p', html_writer::link(
     new moodle_url('/local/brokenlinks/index.php', ['id' => SITEID]),
     get_string('sitereport', 'local_brokenlinks')
 ));
+$actions = \core\di::get(\core\hook\manager::class)->dispatch(new \local_brokenlinks\hook\overview_actions());
+foreach ($actions->get_actions() as $html) {
+    echo html_writer::tag('p', $html);
+}
 
 $progress = scan_manager::site_progress();
 if ($progress && ($progress['queuing'] || $progress['pending'] > 0)) {

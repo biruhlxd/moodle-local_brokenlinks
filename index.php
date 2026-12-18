@@ -206,5 +206,8 @@ if ($scan) {
 }
 
 echo $OUTPUT->header();
+if ($course->id != SITEID && scan_manager::is_excluded((int)$course->id)) {
+    echo $OUTPUT->notification(get_string('excludednotice', 'local_brokenlinks'), \core\output\notification::NOTIFY_INFO);
+}
 echo $OUTPUT->render_from_template('local_brokenlinks/report', $template);
 echo $OUTPUT->footer();
