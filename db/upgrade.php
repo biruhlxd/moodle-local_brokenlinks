@@ -74,8 +74,8 @@ function xmldb_local_brokenlinks_upgrade($oldversion) {
     }
 
     if ($oldversion < 2026102500) {
-        // Link fixing moved to the separate Pro plugin. Its history is kept for the Pro plugin to take over
-        // when it is installed; an empty history table is removed.
+        // Link fixing is no longer part of this plugin. A fix history that holds records is kept, so nothing
+        // is lost; an empty history table is removed.
         $table = new xmldb_table('local_brokenlinks_fix');
         if ($dbman->table_exists($table) && !$DB->record_exists('local_brokenlinks_fix', [])) {
             $dbman->drop_table($table);
