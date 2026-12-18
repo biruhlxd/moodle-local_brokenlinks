@@ -446,7 +446,7 @@ final class course_scanner_test extends \advanced_testcase {
 
         $this->assertSame(3, json_decode($links[1]->place, true)['block']);
         $this->assertSame('x 3', json_decode($links[1]->place, true)['blockid']);
-        // Without an add-on that describes places, the report shows the file only.
+        // Without another plugin describing places through the link_place hook, the report shows the file only.
         $source = \local_brokenlinks\local\report_helper::describe($links[1], $course, get_fast_modinfo($course));
         $this->assertSame(['', ''], [$source['place'], $source['previewurl']]);
     }

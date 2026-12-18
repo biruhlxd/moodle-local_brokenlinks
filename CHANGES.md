@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1 (2026-12-18)
+
+- Wording of the changelog and of code comments. Nothing changes for users.
+
 ## 1.2.0 (2026-12-18)
 
 - **Links outside courses**: the site home's report (linked from the overview as "Links outside courses") checks the whole site: the site home's summary, sections and activities, the custom menu and user menu, the additional HTML, the login instructions and the maintenance message, the settings of the site's theme and its parent themes (such as the footer), and the blocks outside courses: the Dashboard's, the site home's, and the pages made with Edwiser Page Builder (published pages only). "Check all courses" includes it.
@@ -37,7 +41,7 @@ Fixes from testing on sites with Rise courses:
 
 ## 1.0.0 (2026-10-25)
 
-First public release. Earlier versions (0.1–0.5) were a private all-in-one plugin; its fixing and SCORM export tools are now a separate add-on.
+First public release. Earlier versions (0.1–0.5) were private.
 
 - Checks every link in a course: summaries, activity text, book chapters, lesson pages, URL and file resources, embedded files, and links to deleted activities, courses, sections and files.
 - Checks inside SCORM packages: external links, files the package needs (including wrong capitalisation), the manifest, Storyline slide data, Rise's encoded lesson data and Captivate's slide data and bundled images.
