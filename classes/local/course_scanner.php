@@ -157,6 +157,7 @@ class course_scanner {
             $this->scan_activity($cm);
         }
         $this->scan_blocks($coursecontext);
+        \core\di::get(\core\hook\manager::class)->dispatch(new \local_brokenlinks\hook\course_scanned($this, $course));
         if ($course->id == SITEID) {
             // The site home stands for the whole site: its menus, footer and other settings, and the blocks
             // outside courses, such as the Dashboard's and the pages of Edwiser Page Builder.
@@ -329,10 +330,15 @@ class course_scanner {
         $component = 'mod_' . $cm->modname;
         $base = ['sourcetype' => 'activity', 'cmid' => $cm->id, 'contextid' => $context->id, 'component' => $component];
 
+        // Other plugins check what they know of the activity, and leave out the columns they read themselves.
+        $hook = new \local_brokenlinks\hook\activity_scanned($this, $cm, $record, $base);
+        \core\di::get(\core\hook\manager::class)->dispatch($hook);
+        $skipped = array_merge(self::SKIP_COLUMNS, $hook->get_skipped_columns());
+
         // Every long text column of the activity table: intro, page content and similar.
         foreach ($DB->get_columns($cm->modname) as $name => $column) {
             if (
-                $column->meta_type !== 'X' || in_array($name, self::SKIP_COLUMNS) || empty($record->$name)
+                $column->meta_type !== 'X' || in_array($name, $skipped) || empty($record->$name)
                     || ($cm->modname === 'url' && $name === 'externalurl')
             ) {
                 continue;

@@ -20,7 +20,8 @@ namespace local_brokenlinks\hook;
  * Lets other plugins say where inside a SCORM package a reported link is, such as the Rise lesson and block, and give a
  * page that opens the package there.
  *
- * The scan stores the place as JSON in the link's place field, see local_brokenlinks\local\package_places.
+ * The scan stores the place as JSON in the link's place field, see local_brokenlinks\local\package_places. Plugins that
+ * record links in content of their own, see {@see course_scanned}, can also name the content and the field it is in.
  *
  * @package    local_brokenlinks
  * @copyright  2026 Biruh Alemnew <biruh@biruh.org>
@@ -34,6 +35,12 @@ final class link_place {
 
     /** @var string A page that opens the package there, or ''. */
     private string $previewurl = '';
+
+    /** @var array|null Where the link is instead of the course, section or activity: [name, URL or ''], or null. */
+    private ?array $source = null;
+
+    /** @var string|null The field or file the link is in instead of the one recorded, or null. */
+    private ?string $location = null;
 
     /**
      * Constructor.
@@ -76,5 +83,42 @@ final class link_place {
      */
     public function get_previewurl(): string {
         return $this->previewurl;
+    }
+
+    /**
+     * Say where the link is, instead of the course, section or activity it was recorded in.
+     *
+     * @param string $where Plain text, such as "Content bank: Safety quiz".
+     * @param string $whereurl A page showing it, or ''.
+     */
+    public function set_source(string $where, string $whereurl = ''): void {
+        $this->source = [$where, $whereurl];
+    }
+
+    /**
+     * Where the link is, if set.
+     *
+     * @return array|null [name, URL or ''], or null.
+     */
+    public function get_source(): ?array {
+        return $this->source;
+    }
+
+    /**
+     * Name the field or file the link is in, such as "H5P content".
+     *
+     * @param string $location Plain text.
+     */
+    public function set_location(string $location): void {
+        $this->location = $location;
+    }
+
+    /**
+     * The field or file the link is in, if set.
+     *
+     * @return string|null
+     */
+    public function get_location(): ?string {
+        return $this->location;
     }
 }

@@ -37,10 +37,10 @@ class report_helper {
      */
     public static function describe(\stdClass $link, \stdClass $course, \course_modinfo $modinfo): array {
         if ($link->sourcetype === 'block') {
-            return self::describe_block((int)$link->location) + ['cm' => null, 'place' => '', 'previewurl' => ''];
+            return self::with_place($link, null, self::describe_block((int)$link->location) + ['cm' => null]);
         }
         if ($link->sourcetype === 'setting') {
-            return self::describe_setting($link->location) + ['cm' => null, 'place' => '', 'previewurl' => ''];
+            return self::with_place($link, null, self::describe_setting($link->location) + ['cm' => null]);
         }
         $where = get_string('source_course', 'local_brokenlinks');
         $whereurl = (new \moodle_url('/course/edit.php', ['id' => $course->id]))->out(false);
@@ -73,12 +73,27 @@ class report_helper {
         } else if (get_string_manager()->string_exists('location_' . $location, 'local_brokenlinks')) {
             $location = get_string('location_' . $location, 'local_brokenlinks');
         }
+        return self::with_place($link, $cm, ['where' => $where, 'whereurl' => $whereurl, 'cm' => $cm, 'location' => $location]);
+    }
+
+    /**
+     * Add where inside a package or other content a link is, as other plugins say, see {@see \local_brokenlinks\hook\link_place}.
+     *
+     * @param \stdClass $link
+     * @param \cm_info|null $cm
+     * @param array $described 'where', 'whereurl', 'cm' and 'location'.
+     * @return array As {@see describe()} returns it.
+     */
+    protected static function with_place(\stdClass $link, ?\cm_info $cm, array $described): array {
         $place = new \local_brokenlinks\hook\link_place($link, $cm);
         if (!empty($link->place)) {
             \core\di::get(\core\hook\manager::class)->dispatch($place);
         }
-        return ['where' => $where, 'whereurl' => $whereurl, 'cm' => $cm, 'location' => $location,
-            'place' => $place->get_description(), 'previewurl' => $place->get_previewurl()];
+        if ($place->get_source() !== null) {
+            [$described['where'], $described['whereurl']] = $place->get_source();
+        }
+        $described['location'] = $place->get_location() ?? $described['location'];
+        return $described + ['place' => $place->get_description(), 'previewurl' => $place->get_previewurl()];
     }
 
     /**
@@ -87,7 +102,7 @@ class report_helper {
      * @param int $blockid
      * @return array 'where', 'whereurl' and 'location', as {@see describe()} returns them.
      */
-    protected static function describe_block(int $blockid): array {
+    public static function describe_block(int $blockid): array {
         global $DB;
         $instance = $DB->get_record('block_instances', ['id' => $blockid]);
         $block = $instance ? block_instance($instance->blockname, $instance) : false;
@@ -134,7 +149,7 @@ class report_helper {
      * @param string $location The setting, as "component/name".
      * @return array 'where', 'whereurl' and 'location', as {@see describe()} returns them.
      */
-    protected static function describe_setting(string $location): array {
+    public static function describe_setting(string $location): array {
         [$component, $name] = explode('/', $location, 2);
         $strings = get_string_manager();
         if ($component === 'core') {

@@ -43,7 +43,7 @@ if ($options['help'] || (!$options['course'] && !$options['all'])) {
 
 Options:
   -c, --course=ID   Check one course.
-  -a, --all         Check every course.
+  -a, --all         Check every course, except those other plugins leave out.
   -n, --notify      Notify the course teachers, as the scheduled check does.
   -h, --help        Print this help.
 
@@ -56,7 +56,7 @@ Example:
 \core\cron::setup_user();
 
 $courseids = $options['all']
-    ? $DB->get_fieldset_select('course', 'id', 'id <> ?', [SITEID])
+    ? scan_manager::included_course_ids(false)
     : [(int)$options['course']];
 
 foreach ($courseids as $courseid) {

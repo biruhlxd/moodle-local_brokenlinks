@@ -79,13 +79,59 @@ class scan_manager {
      * @return int Number of courses.
      */
     public static function queue_all(bool $notify = false): int {
-        global $DB;
-        // The site home stands for the whole site, see {@see course_scanner::run()}.
-        $courseids = $DB->get_fieldset_select('course', 'id', '1 = 1');
+        $courseids = self::included_course_ids();
         foreach ($courseids as $courseid) {
-            self::queue((int)$courseid, true, $notify);
+            self::queue($courseid, true, $notify);
         }
         return count($courseids);
+    }
+
+    /**
+     * SQL that leaves out the courses other plugins leave out, see {@see \local_brokenlinks\hook\course_exclusions}.
+     * The site home is never left out.
+     *
+     * @param string $alias Alias of the course table in the query.
+     * @return array [string $where, array $params]
+     */
+    public static function included_courses_sql(string $alias = 'c'): array {
+        $hook = new \local_brokenlinks\hook\course_exclusions($alias);
+        \core\di::get(\core\hook\manager::class)->dispatch($hook);
+        [$where, $params] = $hook->get_sql();
+        if ($where === '') {
+            return ['1 = 1', []];
+        }
+        return ["($alias.id = :blsiteid OR ($where))", $params + ['blsiteid' => SITEID]];
+    }
+
+    /**
+     * The courses "Check all courses" and the scheduled check look at.
+     *
+     * The site home stands for the whole site, see {@see course_scanner::run()}.
+     *
+     * @param bool $withsite Include the site home.
+     * @return int[]
+     */
+    public static function included_course_ids(bool $withsite = true): array {
+        global $DB;
+        [$where, $params] = self::included_courses_sql();
+        if (!$withsite) {
+            $where .= ' AND c.id <> :blsite';
+            $params['blsite'] = SITEID;
+        }
+        return array_map('intval', $DB->get_fieldset_sql("SELECT c.id FROM {course} c WHERE $where ORDER BY c.id", $params));
+    }
+
+    /**
+     * Whether a course is left out of "Check all courses" by another plugin.
+     *
+     * @param int $courseid
+     * @return bool
+     */
+    public static function is_excluded(int $courseid): bool {
+        global $DB;
+        [$where, $params] = self::included_courses_sql();
+        $sql = "SELECT 1 FROM {course} c WHERE c.id = :blcourseid AND $where";
+        return !$DB->record_exists_sql($sql, $params + ['blcourseid' => $courseid]);
     }
 
     /**

@@ -341,6 +341,41 @@ final class course_scanner_test extends \advanced_testcase {
         $this->assertEquals(1, $scan->warningcount);
     }
 
+    public function test_other_plugins_can_check_activities_and_courses(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $page = $this->getDataGenerator()->create_module('page', ['course' => $course->id,
+            'content' => '<a href="https://broken.test/content">Content</a>',
+            'intro' => '<a href="https://broken.test/intro">Intro</a>']);
+
+        $this->redirectHook(
+            \local_brokenlinks\hook\activity_scanned::class,
+            function (\local_brokenlinks\hook\activity_scanned $hook): void {
+                if ($hook->cm->modname === 'page') {
+                    // Read the content another way: as a plugin that knows its format would.
+                    $hook->skip_column('content');
+                    $hook->scanner->check_link($hook->source + ['location' => 'content'], 'https://broken.test/own', '');
+                }
+            }
+        );
+        $courses = [];
+        $this->redirectHook(
+            \local_brokenlinks\hook\course_scanned::class,
+            function (\local_brokenlinks\hook\course_scanned $hook) use (&$courses): void {
+                $courses[] = (int)$hook->course->id;
+                $hook->scanner->check_link(['sourcetype' => 'course', 'location' => 'summary'], 'https://broken.test/course', '');
+            }
+        );
+        [, $problems] = $this->scan($course->id, new fake_url_checker());
+
+        $this->assertSame([(int)$course->id], $courses);
+        $this->assertArrayHasKey('https://broken.test/intro', $problems);
+        $this->assertArrayNotHasKey('https://broken.test/content', $problems);
+        $this->assertEquals($page->cmid, $problems['https://broken.test/own']->cmid);
+        $this->assertSame('course', $problems['https://broken.test/course']->sourcetype);
+    }
+
     public function test_rise_names_with_apostrophes(): void {
         $this->resetAfterTest();
         $this->setAdminUser();
